@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Consulta de estoque | Mercadinho DIHH{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'dashboard' %}">Início</a><span> / </span>Estoque</div>
+<div class="page-head"><div><div class="eyebrow">Acompanhamento de mercadorias</div><h1>Consulta de estoque</h1><p class="subtitle">Confira as quantidades disponíveis e identifique os produtos que precisam de reposição.</p></div><a class="button button-primary" href="{% url 'produtos' %}">＋ Cadastrar produto</a></div>
+{% if ultima_venda %}<div class="flash flash-success" role="status"><div><strong>Venda registrada com sucesso.</strong><br>{{ ultima_venda.quantidade }} unidade(s) de {{ ultima_venda.produto }} foram vendidas. O estoque passou de {{ ultima_venda.estoque_anterior }} para {{ ultima_venda.estoque_atual }} unidades. Total: R$ {{ ultima_venda.total }}.</div></div>{% endif %}
+<div class="stats" style="margin-top:20px">
+  <article class="stat"><div class="stat-label">Produtos cadastrados</div><div class="stat-value">{{ total_produtos|stringformat:"02d" }}</div><div class="stat-foot">Produtos registrados</div></article>
+  <article class="stat"><div class="stat-label">Produtos com estoque baixo</div><div class="stat-value">{{ estoque_baixo_count|stringformat:"02d" }}</div><div class="stat-foot">No limite ou abaixo do mínimo</div></article>
+  <article class="stat"><div class="stat-label">Atualização</div><div class="stat-value" style="font-size:22px">Agora</div><div class="stat-foot">Dados consultados do banco</div></article>
+</div>
+<section class="panel">
+  <div class="panel-head"><div><h2 class="panel-title">Produtos em estoque</h2><div class="subtle" style="margin-top:4px">Consulte as quantidades e registre entradas de mercadorias.</div></div>{% if estoque_baixo_count %}<span class="tag tag-amber">{{ estoque_baixo_count }} item(ns) requer(em) atenção</span>{% else %}<span class="tag tag-green">Estoque em situação normal</span>{% endif %}</div>
+  <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Disponível</th><th>Estoque mínimo</th><th>Situação</th><th>Adicionar unidades</th></tr></thead><tbody>
+  {% for produto in produtos %}
+  <tr>
+    <td><div class="product-cell"><div class="product-initial" aria-hidden="true">{{ produto.nome|slice:":2"|upper }}</div><div><div class="product-name">{{ produto.nome }}</div><div class="product-sub">Produto cadastrado</div></div></div></td>
+    <td>R$ {{ produto.preco|floatformat:2 }}</td><td><strong>{{ produto.quantidade_estoque }} unidade(s)</strong></td><td>{{ produto.estoque_minimo }} unidade(s)</td>
+    <td>{% if produto.estoque_baixo %}<span class="tag tag-amber">! Estoque baixo</span>{% else %}<span class="tag tag-green">● Normal</span>{% endif %}</td>
+    <td><form class="inline-stock-form" method="post" action="{% url 'adicionar_estoque' produto.id %}">{% csrf_token %}<label class="visually-hidden" for="entrada-{{ produto.id }}">Quantidade a adicionar para {{ produto.nome }}</label><input id="entrada-{{ produto.id }}" type="number" name="quantidade" min="1" step="1" required><button class="row-action" type="submit">Adicionar</button></form></td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="table-empty">Nenhum produto cadastrado. <a href="{% url 'produtos' %}">Cadastre o primeiro produto</a>.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<div class="footer-note">Mercadinho DIHH · Controle de vendas e estoque</div>
+{% endblock %}

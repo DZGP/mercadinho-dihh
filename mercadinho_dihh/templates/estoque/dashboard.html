@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Visão geral | Mercadinho DIHH{% endblock %}
+{% block content %}
+<div class="breadcrumb">Início</div>
+<div class="page-head"><div><div class="eyebrow">Painel do estabelecimento</div><h1>Visão geral</h1><p class="subtitle">Acompanhe as operações e acesse as funções do Mercadinho DIHH.</p></div><span class="tag tag-green">● Sistema disponível</span></div>
+<div class="stats">
+  <article class="stat"><div class="stat-label">Produtos cadastrados</div><div class="stat-value">{{ total_produtos|stringformat:"02d" }}</div><div class="stat-foot">Produtos registrados no sistema</div></article>
+  <article class="stat"><div class="stat-label">Vendas registradas hoje</div><div class="stat-value">{{ vendas_hoje|stringformat:"02d" }}</div><div class="stat-foot">Operações do dia</div></article>
+  <article class="stat"><div class="stat-label">Produtos com estoque baixo</div><div class="stat-value">{{ estoque_baixo_count|stringformat:"02d" }}</div><div class="stat-foot">No limite ou abaixo do mínimo</div></article>
+</div>
+<div class="page-head" style="margin-bottom:15px"><div><h2 style="font-size:18px;margin:0;color:#24394e">Acesso rápido</h2><p class="subtitle" style="margin-top:4px">Selecione uma operação para continuar.</p></div></div>
+<div class="quick-grid">
+  <article class="quick-card"><div class="quick-icon blue" aria-hidden="true">＋</div><h3>Cadastrar produto</h3><p>Adicione produtos e informe as quantidades iniciais do estoque.</p><a class="link-button" href="{% url 'produtos' %}">Acessar cadastro →</a></article>
+  <article class="quick-card"><div class="quick-icon green" aria-hidden="true">▣</div><h3>Registrar venda</h3><p>Registre os produtos vendidos e atualize o estoque automaticamente.</p><a class="link-button" href="{% url 'registrar_venda' %}">Acessar vendas →</a></article>
+  <article class="quick-card"><div class="quick-icon slate" aria-hidden="true">▤</div><h3>Consultar estoque</h3><p>Visualize quantidades disponíveis e identifique produtos com estoque baixo.</p><a class="link-button" href="{% url 'estoque' %}">Acessar estoque →</a></article>
+</div>
+<div class="notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Controle centralizado.</strong> Registre as vendas e mantenha as quantidades de produtos atualizadas em um só lugar.</div></div>
+{% endblock %}

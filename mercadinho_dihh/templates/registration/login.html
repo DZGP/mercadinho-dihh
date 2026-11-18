@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Entrar | Mercadinho DIHH{% endblock %}
+{% block auth_content %}
+<main class="login-page">
+  <section class="panel login-card" aria-labelledby="login-title">
+    <div class="login-brand">
+      <div class="brand-mark" aria-hidden="true">▦</div>
+      <div><div class="brand-name" style="color:#17324d">Mercadinho DIHH</div><div class="brand-caption" style="color:#718195">Controle de vendas e estoque</div></div>
+    </div>
+    <h1 class="login-title" id="login-title">Acessar sistema</h1>
+    <p class="login-subtitle">Entre com a conta autorizada do estabelecimento.</p>
+    {% if form.non_field_errors %}<div class="flash flash-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field"><label for="id_username">Usuário</label><input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="id_password">Senha</label><input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button button-primary w-100" type="submit">Entrar</button>
+    </form>
+    <p class="login-foot">Acesso restrito ao proprietário do estabelecimento.</p>
+  </section>
+</main>
+{% endblock %}

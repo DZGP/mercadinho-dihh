@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar produto | Mercadinho DIHH{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'dashboard' %}">Início</a><span> / </span>Produtos</div>
+<div class="page-head"><div><div class="eyebrow">Cadastro de mercadorias</div><h1>Cadastrar produto</h1><p class="subtitle">Registre os produtos e as quantidades iniciais disponíveis.</p></div><span class="tag tag-blue">Cadastro</span></div>
+<section class="panel">
+  <div class="panel-head"><h2 class="panel-title">Informações do produto</h2><span class="subtle">Todos os campos são obrigatórios</span></div>
+  <div class="panel-body">
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="flash flash-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="product-form-grid">
+        <div class="field"><label for="id_nome">Nome do produto *</label>{{ form.nome }}{% if form.nome.errors %}<div class="form-errors">{{ form.nome.errors }}</div>{% endif %}</div>
+        <div class="field"><label for="id_preco">Preço (R$) *</label>{{ form.preco }}{% if form.preco.errors %}<div class="form-errors">{{ form.preco.errors }}</div>{% endif %}</div>
+        <div class="field"><label for="id_quantidade_estoque">Quantidade inicial *</label>{{ form.quantidade_estoque }}{% if form.quantidade_estoque.errors %}<div class="form-errors">{{ form.quantidade_estoque.errors }}</div>{% endif %}</div>
+        <div class="field"><label for="id_estoque_minimo">Estoque mínimo *</label>{{ form.estoque_minimo }}{% if form.estoque_minimo.errors %}<div class="form-errors">{{ form.estoque_minimo.errors }}</div>{% endif %}</div>
+      </div>
+      <div class="actions"><a class="button button-secondary" href="{% url 'dashboard' %}">Cancelar</a><button class="button button-primary" type="submit">Salvar produto</button></div>
+    </form>
+  </div>
+</section>
+<section class="panel section-gap">
+  <div class="panel-head"><h2 class="panel-title">Produtos cadastrados</h2><span class="tag tag-blue">{{ produtos|length }} produto(s)</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Disponível</th><th>Estoque mínimo</th><th>Situação</th></tr></thead><tbody>
+  {% for produto in produtos %}<tr><td><strong>{{ produto.nome }}</strong></td><td>R$ {{ produto.preco|floatformat:2 }}</td><td>{{ produto.quantidade_estoque }} un.</td><td>{{ produto.estoque_minimo }} un.</td><td>{% if produto.estoque_baixo %}<span class="tag tag-amber">! Estoque baixo</span>{% else %}<span class="tag tag-green">● Normal</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="table-empty">Nenhum produto cadastrado. Utilize o formulário acima para começar.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

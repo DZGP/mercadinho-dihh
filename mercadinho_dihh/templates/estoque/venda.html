@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Registrar venda | Mercadinho DIHH{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'dashboard' %}">Início</a><span> / </span>Registrar venda</div>
+<div class="page-head"><div><div class="eyebrow">Operação de caixa</div><h1>Registrar venda</h1><p class="subtitle">Selecione o produto e informe a quantidade comercializada.</p></div><span class="tag tag-blue">Nova operação</span></div>
+{% if not tem_produtos %}<div class="flash flash-warning" role="status">Cadastre pelo menos um produto antes de registrar uma venda. <a href="{% url 'produtos' %}">Cadastrar produto</a></div>{% else %}
+<div class="form-layout">
+  <section class="panel" aria-labelledby="sale-form-heading">
+    <div class="panel-head"><h2 class="panel-title" id="sale-form-heading">Dados da venda</h2><span class="subtle">Campos obrigatórios *</span></div>
+    <div class="panel-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="flash flash-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field"><label for="id_produto">Produto *</label>{{ form.produto }}{% if form.produto.errors %}<div class="form-errors">{{ form.produto.errors }}</div>{% endif %}<div class="field-help">Selecione um produto cadastrado.</div></div>
+        <div class="field-row">
+          <div class="field"><label for="id_quantidade">Quantidade vendida *</label>{{ form.quantidade }}{% if form.quantidade.errors %}<div class="form-errors">{{ form.quantidade.errors }}</div>{% endif %}<div class="field-help">Informe um número inteiro maior que zero.</div></div>
+          <div class="field"><label>Disponibilidade em estoque</label><div class="stock-hint"><span aria-hidden="true">▦</span><span><strong id="stock-available">Selecione um produto</strong><br><span class="muted">Disponíveis antes da venda</span></span></div></div>
+        </div>
+        <div class="field"><label>Preço unitário</label><div class="stock-hint"><strong id="unit-price">—</strong><span class="muted" id="selected-product-name"></span></div></div>
+        <div class="flash flash-info" role="note">A quantidade informada não pode ser maior que o estoque disponível. A atualização será realizada após a confirmação.</div>
+        <div class="actions"><a class="button button-secondary" href="{% url 'dashboard' %}">Cancelar</a><button class="button button-primary" type="submit">Confirmar venda →</button></div>
+      </form>
+    </div>
+  </section>
+  <aside class="panel" aria-labelledby="summary-heading">
+    <div class="panel-head"><h2 class="panel-title" id="summary-heading">Resumo da venda</h2></div>
+    <div class="panel-body">
+      <div class="summary-product"><div class="product-thumb" aria-hidden="true">ITEM</div><div><div class="summary-product-name" id="summary-name">Nenhum produto</div><div class="summary-product-meta">Produto selecionado</div></div></div>
+      <div class="summary-row"><span class="muted">Preço unitário</span><strong id="summary-price">R$ 0,00</strong></div>
+      <div class="summary-row"><span class="muted">Quantidade</span><strong id="summary-quantity">0 unidades</strong></div>
+      <div class="summary-total"><span style="font-weight:700">Total da venda</span><strong id="summary-total">R$ 0,00</strong></div>
+      <div class="subtle" style="margin-top:16px">O total é calculado automaticamente com base no produto e na quantidade informados.</div>
+    </div>
+  </aside>
+</div>
+{{ produtos_data|json_script:"product-data" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if tem_produtos %}
+<script>
+(() => {
+  const products = JSON.parse(document.getElementById('product-data').textContent);
+  const select = document.getElementById('id_produto');
+  const quantity = document.getElementById('id_quantidade');
+  const money = value => new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'}).format(value || 0);
+  function updateSummary() {
+    const product = products.find(item => String(item.id) === select.value);
+    const qty = Math.max(0, parseInt(quantity.value || '0', 10) || 0);
+    if (!product) {
+      document.getElementById('stock-available').textContent = 'Selecione um produto';
+      document.getElementById('unit-price').textContent = '—';
+      document.getElementById('selected-product-name').textContent = '';
+      document.getElementById('summary-name').textContent = 'Nenhum produto';
+      document.getElementById('summary-price').textContent = money(0);
+      document.getElementById('summary-quantity').textContent = '0 unidades';
+      document.getElementById('summary-total').textContent = money(0);
+      return;
+    }
+    const price = Number(product.preco);
+    document.getElementById('stock-available').textContent = `${product.quantidade_estoque} unidades`;
+    document.getElementById('unit-price').textContent = money(price);
+    document.getElementById('selected-product-name').textContent = `· ${product.nome}`;
+    document.getElementById('summary-name').textContent = product.nome;
+    document.getElementById('summary-price').textContent = money(price);
+    document.getElementById('summary-quantity').textContent = `${qty} unidade(s)`;
+    document.getElementById('summary-total').textContent = money(price * qty);
+    quantity.max = product.quantidade_estoque;
+  }
+  select.addEventListener('change', updateSummary);
+  quantity.addEventListener('input', updateSummary);
+  updateSummary();
+})();
+</script>
+{% endif %}
+{% endblock %}

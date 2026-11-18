@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de controle de vendas e estoque do Mercadinho DIHH.">
+  <title>{% block title %}Mercadinho DIHH{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">▦</div>
+      <div><div class="brand-name">Mercadinho DIHH</div><div class="brand-caption">Controle de vendas e estoque</div></div>
+    </div>
+    <div class="nav-label">Menu principal</div>
+    <nav class="nav">
+      <a class="{% if active_page == 'home' %}active{% endif %}" href="{% url 'dashboard' %}" {% if active_page == 'home' %}aria-current="page"{% endif %}>⌂ <span>Início</span></a>
+      <a class="{% if active_page == 'sales' %}active{% endif %}" href="{% url 'registrar_venda' %}" {% if active_page == 'sales' %}aria-current="page"{% endif %}>▣ <span>Registrar venda</span></a>
+      <a class="{% if active_page == 'stock' %}active{% endif %}" href="{% url 'estoque' %}" {% if active_page == 'stock' %}aria-current="page"{% endif %}>▤ <span>Consultar estoque</span></a>
+    </nav>
+    <div class="sidebar-bottom">Sistema de uso interno · Mercadinho DIHH</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <span class="topbar-label">Área administrativa</span>
+      <div class="user-chip"><span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span><span>{{ user.username }}</span></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">Sair</button></form>
+    </header>
+    <div class="content">
+      {% for message in messages %}
+        <div class="flash flash-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>
