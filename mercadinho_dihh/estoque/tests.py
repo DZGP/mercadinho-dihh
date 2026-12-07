@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
+from unittest.mock import patch
+from django.db import IntegrityError
 
 from .models import ItemVenda, Produto, Venda
 
@@ -84,3 +86,40 @@ class EstoqueFluxoTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Estoque baixo")
         self.assertContains(response, "Café 500 g")
+
+    def test_entrada_estoque_exige_autenticacao(self):
+        self.client.logout()
+
+        response = self.client.post(
+            reverse("adicionar_estoque", args=[self.produto.pk]),
+            {"quantidade": "10"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.produto.refresh_from_db()
+        self.assertEqual(self.produto.quantidade_estoque, 8)
+
+    def test_entrada_estoque_aceita_apenas_post(self):
+        response = self.client.get(
+            reverse("adicionar_estoque", args=[self.produto.pk])
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.produto.refresh_from_db()
+        self.assertEqual(self.produto.quantidade_estoque, 8)
+
+    def test_falha_ao_atualizar_estoque_reverte_registro_da_venda(self):
+        with patch(
+            "estoque.views.Produto.save",
+            side_effect=IntegrityError("falha simulada"),
+        ):
+            with self.assertRaises(IntegrityError):
+                self.client.post(reverse("registrar_venda"), {
+                    "produto": str(self.produto.pk),
+                    "quantidade": "2",
+                })
+
+        self.produto.refresh_from_db()
+        self.assertEqual(self.produto.quantidade_estoque, 8)
+        self.assertEqual(Venda.objects.count(), 0)
+        self.assertEqual(ItemVenda.objects.count(), 0)
